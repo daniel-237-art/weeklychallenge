@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Calendar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            color: #fff;
+        }
+
+        .calendar {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 25px;
+            transition: all 0.3s ease;
+        }
+
+        .calendar:hover {
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .calendar-header button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calendar-header button:hover {
+            background: #6c5ce7;
+            transform: scale(1.1);
+        }
+
+        .month-year {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #a0a0c0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            font-weight: 400;
+        }
+
+        .day:not(.empty):hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .day.today {
+            background: #6c5ce7;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 6px 15px rgba(108, 92, 231, 0.4);
+            transform: scale(1.05);
+        }
+
+        .day.today:hover {
+            background: #5b4bc4;
+            transform: scale(1.15);
+        }
+
+        .day.empty {
+            background: transparent;
+            color: transparent;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calendar">
+        <div class="calendar-header">
+            <button id="prevBtn">&lt;</button>
+            <div class="month-year" id="monthYear"></div>
+            <button id="nextBtn">&gt;</button>
+        </div>
+        <div class="weekdays">
+            <div>Su</div>
+            <div>Mo</div>
+            <div>Tu</div>
+            <div>We</div>
+            <div>Th</div>
+            <div>Fr</div>
+            <div>Sa</div>
+        </div>
+        <div class="days" id="days"></div>
+    </div>
+
+    <script>
+        const monthYear = document.getElementById("monthYear");
+        const daysContainer = document.getElementById("days");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        const months = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        let date = new Date();
+        let currentMonth = date.getMonth();
+        let currentYear = date.getFullYear();
+
+        function renderCalendar() {
+            // Determine first day of the month and total days
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            // Setup Header text
+            monthYear.innerHTML = `${months[currentMonth]} ${currentYear}`;
+            daysContainer.innerHTML = "";
+
+            // Populate empty cells before the start of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement("div");
+                emptyCell.classList.add("day", "empty");
+                daysContainer.appendChild(emptyCell);
+            }
+
+            // Populate day cells
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayCell = document.createElement("div");
+                dayCell.classList.add("day");
+                dayCell.innerText = i;
+
+                // Highlight current day if it's the current month/year
+                if (
+                    i === today.getDate() &&
+                    currentMonth === today.getMonth() &&
+                    currentYear === today.getFullYear()
+                ) {
+                    dayCell.classList.add("today");
+                }
+
+                daysContainer.appendChild(dayCell);
+            }
+        }
+
+        prevBtn.addEventListener("click", () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        });
+
+        nextBtn.addEventListener("click", () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        });
+
+        // Initial render
+        renderCalendar();
+    </script>
+</body>
+
+</html>

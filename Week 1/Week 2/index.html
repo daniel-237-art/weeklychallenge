@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .widget {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 25px;
+            flex: 1;
+            min-width: 320px;
+            max-width: 400px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .widget:hover {
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .widget h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Calendar Styles --- */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .calendar-header button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s, transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calendar-header button:hover {
+            background: #6c5ce7;
+            transform: scale(1.1);
+        }
+
+        .month-year {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #a0a0c0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            font-weight: 400;
+        }
+
+        .day:not(.empty):hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .day.today {
+            background: #6c5ce7;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 6px 15px rgba(108, 92, 231, 0.4);
+            transform: scale(1.05);
+        }
+
+        .day.today:hover {
+            background: #5b4bc4;
+            transform: scale(1.15);
+        }
+
+        .day.empty {
+            background: transparent;
+            color: transparent;
+            pointer-events: none;
+        }
+
+        /* --- To-Do Styles --- */
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 15px;
+            border: none;
+            border-radius: 10px 0 0 10px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: background 0.3s;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-group button.add-btn {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: #6c5ce7;
+            color: white;
+            border-radius: 0 10px 10px 0;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .input-group button.add-btn:hover {
+            background: #5b4bc4;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        ul::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ul::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ul::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        li {
+            background: rgba(255, 255, 255, 0.08);
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px;
+            transition: background 0.2s;
+            word-break: break-word;
+        }
+
+        li:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .completed-text {
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .todo-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .todo-btn:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .complete-btn {
+            background: #00b894;
+        }
+
+        .delete-btn {
+            background: #d63031;
+        }
+
+        /* --- Notes Styles --- */
+        .notes-area {
+            width: 100%;
+            height: 350px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            line-height: 1.6;
+            transition: background 0.3s;
+        }
+
+        .notes-area:focus {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .notes-area::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .notes-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notes-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .notes-area::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- 1. Calendar Widget -->
+        <div class="widget">
+            <div class="calendar-header">
+                <button id="prevBtn">&lt;</button>
+                <div class="month-year" id="monthYear"></div>
+                <button id="nextBtn">&gt;</button>
+            </div>
+            <div class="weekdays">
+                <div>Su</div>
+                <div>Mo</div>
+                <div>Tu</div>
+                <div>We</div>
+                <div>Th</div>
+                <div>Fr</div>
+                <div>Sa</div>
+            </div>
+            <div class="days" id="days"></div>
+        </div>
+
+        <!-- 2. To-Do Widget -->
+        <div class="widget">
+            <h2>To-Do List</h2>
+            <div class="input-group">
+                <input type="text" id="taskInput" placeholder="Enter a task..." onkeypress="handleKeyPress(event)">
+                <button class="add-btn" onclick="addTask()">Add</button>
+            </div>
+            <ul id="taskList"></ul>
+        </div>
+
+        <!-- 3. Notes Widget -->
+        <div class="widget">
+            <h2>Quick Notes</h2>
+            <textarea id="notesInput" class="notes-area"
+                placeholder="Type your notes here... They will be saved automatically."></textarea>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- CALENDAR LOGIC --- */
+        const monthYear = document.getElementById("monthYear");
+        const daysContainer = document.getElementById("days");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        let date = new Date();
+        let currentMonth = date.getMonth();
+        let currentYear = date.getFullYear();
+
+        function renderCalendar() {
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            monthYear.innerHTML = `${months[currentMonth]} ${currentYear}`;
+            daysContainer.innerHTML = "";
+
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement("div");
+                emptyCell.classList.add("day", "empty");
+                daysContainer.appendChild(emptyCell);
+            }
+
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayCell = document.createElement("div");
+                dayCell.classList.add("day");
+                dayCell.innerText = i;
+                if (i === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear()) {
+                    dayCell.classList.add("today");
+                }
+                daysContainer.appendChild(dayCell);
+            }
+        }
+
+        prevBtn.addEventListener("click", () => {
+            currentMonth--;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            renderCalendar();
+        });
+
+        nextBtn.addEventListener("click", () => {
+            currentMonth++;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            renderCalendar();
+        });
+        renderCalendar();
+
+
+        /* --- TO-DO LOGIC --- */
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById("taskList");
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement("li");
+
+                const span = document.createElement("span");
+                span.textContent = task.text;
+                if (task.completed) {
+                    span.classList.add("completed-text");
+                }
+
+                const completeBtn = document.createElement("button");
+                completeBtn.textContent = task.completed ? "Undo" : "Complete";
+                completeBtn.className = "todo-btn complete-btn";
+                completeBtn.onclick = () => toggleComplete(index);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.className = "todo-btn delete-btn";
+                deleteBtn.onclick = () => deleteTask(index);
+
+                const buttonGroup = document.createElement("div");
+                buttonGroup.className = "button-group";
+                buttonGroup.appendChild(completeBtn);
+                buttonGroup.appendChild(deleteBtn);
+
+                li.appendChild(span);
+                li.appendChild(buttonGroup);
+                taskList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            const text = input.value.trim();
+            if (text === "") return;
+            tasks.push({ text: text, completed: false });
+            saveTasks();
+            renderTasks();
+            input.value = "";
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        function toggleComplete(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+        renderTasks();
+
+
+        /* --- NOTES LOGIC --- */
+        const notesInput = document.getElementById("notesInput");
+        notesInput.value = localStorage.getItem("quickNotes") || "";
+
+        notesInput.addEventListener("input", () => {
+            localStorage.setItem("quickNotes", notesInput.value);
+        });
+
+    </script>
+</body>
+
+</html>

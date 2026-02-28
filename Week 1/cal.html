@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendrier Interactif</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 40px; background: #f0f2f5; }
+        .calendar { width: 350px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        /* En-tête avec navigation */
+        .calendar-header { 
+            background: #4A90E2; 
+            color: white; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .calendar-header button { 
+            background: rgba(255,255,255,0.2); 
+            border: none; 
+            color: white; 
+            padding: 8px 12px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold;
+        }
+        .calendar-header button:hover { background: rgba(255,255,255,0.3); }
+        #month-display { font-size: 1.2em; font-weight: bold; text-transform: capitalize; }
+
+        /* Grille des jours */
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 15px; text-align: center; }
+        .day-name { font-weight: bold; color: #888; font-size: 0.85em; padding-bottom: 10px; }
+        .day { padding: 12px 0; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 0.9em; }
+        .day:hover:not(.empty) { background: #e1effe; color: #4A90E2; }
+        .today { background: #4A90E2 !important; color: white !important; font-weight: bold; }
+        .empty { cursor: default; }
+    </style>
+</head>
+<body>
+
+<div class="calendar">
+    <div class="calendar-header">
+        <button onclick="changeMonth(-1)">&#10094;</button>
+        <div id="month-display"></div>
+        <button onclick="changeMonth(1)">&#10095;</button>
+    </div>
+    <div class="days-grid" id="days-container">
+        <!-- Rempli par JavaScript -->
+    </div>
+</div>
+
+<script>
+    let currentDate = new Date();
+
+    function renderCalendar() {
+        const monthDisplay = document.getElementById('month-display');
+        const daysContainer = document.getElementById('days-container');
+        
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        // Affichage mois et année (ex: "mars 2024")
+        const monthName = currentDate.toLocaleString('fr-FR', { month: 'long', year: 'numeric' });
+        monthDisplay.innerText = monthName;
+
+        // Nettoyer la grille
+        daysContainer.innerHTML = '';
+
+        // Ajouter les noms des jours
+        ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].forEach(day => {
+            daysContainer.innerHTML += `<div class="day-name">${day}</div>`;
+        });
+
+        // Calculer le premier jour (0=Dim, 1=Lun...) et adapter à la semaine commençant par Lundi
+        let firstDayIndex = new Date(year, month, 1).getDay();
+        let shift = (firstDayIndex === 0) ? 6 : firstDayIndex - 1;
+
+        // Jours vides au début
+        for (let i = 0; i < shift; i++) {
+            daysContainer.innerHTML += `<div class="day empty"></div>`;
+        }
+
+        // Nombre de jours dans le mois
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        // Générer les jours
+        const today = new Date();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear() ? 'today' : '';
+            daysContainer.innerHTML += `<div class="day ${isToday}">${day}</div>`;
+        }
+    }
+
+    function changeMonth(offset) {
+        currentDate.setMonth(currentDate.getMonth() + offset);
+        renderCalendar();
+    }
+
+    // Initialisation
+    renderCalendar();
+</script>
+
+</body>
+</html>
